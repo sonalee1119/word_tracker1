@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Search Result for "{{ search_term }}"</h1>
+    
+    {% if frequency > 0 %}
+        <p>The word "{{ search_term }}" was found {{ frequency }} times.</p>
+    {% else %}
+        <p>The word "{{ search_term }}" was not found in the text.</p>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}">Back to Home</a>
+</body>
+</html>

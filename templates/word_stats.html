@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Frequency Statistics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Include Chart.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Include wordcloud2.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/wordcloud2.js"></script>
+</head>
+<body>
+    <div class="container my-5">
+        <h1 class="text-center">Word Frequency Statistics</h1>
+
+        <!-- Word Stats -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h4>Total Words: {{ total_word_count }}</h4>
+                <h4>Total Characters: {{ total_character_count }}</h4>
+                <h4>Total Lines: {{ total_line_count }}</h4>
+            </div>
+            <div class="col-md-6">
+                <canvas id="wordFrequencyChart"></canvas> <!-- Chart.js canvas -->
+            </div>
+        </div>
+
+        <!-- Word Cloud Section -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h3 class="text-center">Word Cloud</h3>
+                <div id="wordCloud" style="width: 100%; height: 400px;"></div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Go Back</a>
+        </div>
+    </div>
+
+    <script>
+        // Data for Chart.js
+        const wordData = {
+            labels: Object.keys({{ words | tojson }}),
+            datasets: [{
+                label: 'Word Frequency',
+                data: Object.values({{ words | tojson }}),
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        };
+
+        // Config for Chart.js
+        const config = {
+            type: 'bar',
+            data: wordData,
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        };
+
+        // Initialize the Chart.js chart
+        const ctx = document.getElementById('wordFrequencyChart').getContext('2d');
+        new Chart(ctx, config);
+
+        // Word cloud using wordcloud2.js
+        const wordArray = Object.entries({{ words | tojson }}).map(([word, count]) => [word, count]);
+        WordCloud(document.getElementById('wordCloud'), {
+            list: wordArray,
+            gridSize: Math.round(16 * window.innerWidth / 1024),
+            weightFactor: function (size) {
+                return Math.pow(size, 1.2) * (window.innerWidth / 1024);
+            },
+            fontFamily: 'Times, serif',
+            color: function (word, weight) {
+                return (weight > 2) ? '#f02222' : '#c09292';
+            },
+            rotateRatio: 0.5,
+            backgroundColor: '#f0f0f0'
+        });
+    </script>
+</body>
+</html>
